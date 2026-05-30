@@ -33,51 +33,53 @@ public class BeTransferCommandVelocity implements SimpleCommand {
             return;
         }
 
-        if (args.length == 0) {
+        if (args.length < 2) {
             sendHowToUse(source);
         } else {
-            if (args.length > 1) {
-                String ip = args[0];
-                int port;
-                try {
-                    port = Integer.parseInt(args[1]);
-                } catch (NumberFormatException exception) {
-                    source.sendMessage(Component.text("Syntax Error").color(TextColor.color(255, 255, 255)));
+            String ip = args[0];
+            int port;
+            try {
+                port = Integer.parseInt(args[1]);
+            } catch (NumberFormatException exception) {
+                source.sendMessage(Component.text("Syntax Error").color(TextColor.color(255, 255, 255)));
+                sendHowToUse(source);
+                return;
+            }
+            Player player;
+            if (args.length > 2) {
+                if (!source.hasPermission("GeyserServerTransferPlugin.command.betransferforce")) {
+                    source.sendMessage(Component.text("Have No Permission").color(TextColor.color(255, 255, 255)));
                     return;
                 }
-                Player player;
-                if (args.length > 2) {
-                    if (!source.hasPermission("GeyserServerTransferPlugin.command.betransferforce")) {
-                        source.sendMessage(Component.text("Have No Permission").color(TextColor.color(255, 255, 255)));
-                        return;
-                    }
-                    Optional<Player> optionalPlayer = Instance.getServer().getPlayer(args[2]);
+                Optional<Player> optionalPlayer = Instance.getServer().getPlayer(args[2]);
+                if (optionalPlayer.isPresent()) {
                     player = optionalPlayer.get();
                 } else {
-                    if (!(source instanceof Player)) {
-                        source.sendMessage(Component.text("Player Only Command").color(TextColor.color(255, 255, 255)));
-                        return;
-                    }
-                    player = (Player) source;
+                    player = null;
                 }
-                if (player == null) {
-                    source.sendMessage(Component.text("Player Not Found").color(TextColor.color(255, 255, 255)));
-                    return;
-                }
-                UUID uuid = player.getUniqueId();
-                FloodgatePlayer floodgatePlayer = FloodgateApi.getInstance().getPlayer(uuid);
-                if (floodgatePlayer == null) {
-                    source.sendMessage(Component.text("Bedrock User Only Command").color(TextColor.color(255, 255, 255)));
-                    return;
-                }
-                floodgatePlayer.transfer(ip, port);
             } else {
-                source.sendMessage(Component.text("Syntax Error").color(TextColor.color(255, 255, 255)));
+                if (!(source instanceof Player)) {
+                    source.sendMessage(Component.text("Player Only Command").color(TextColor.color(255, 255, 255)));
+                    sendHowToUse(source);
+                    return;
+                }
+                player = (Player) source;
             }
+            if (player == null) {
+                source.sendMessage(Component.text("Player Not Found").color(TextColor.color(255, 255, 255)));
+                return;
+            }
+            UUID uuid = player.getUniqueId();
+            FloodgatePlayer floodgatePlayer = FloodgateApi.getInstance().getPlayer(uuid);
+            if (floodgatePlayer == null) {
+                source.sendMessage(Component.text("Bedrock User Only Command").color(TextColor.color(255, 255, 255)));
+                return;
+            }
+            floodgatePlayer.transfer(ip, port);
         }
     }
 
     private void sendHowToUse(CommandSource source) {
-        source.sendMessage(Component.text("/betransfer ip port (username)").color(TextColor.color(255, 255, 255)));
+        source.sendMessage(Component.text("/betransfer <ip> <port> <name>").color(TextColor.color(255, 255, 255)));
     }
 }
